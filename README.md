@@ -35,6 +35,8 @@ pi install npm:weasley-subagents
 
 Or use the package CLI. The CLI asks Pi to install the exact npm version that invoked it, so installation never follows an unpinned Git branch:
 
+> **Note.** The CLI in the published npm release 0.39.0 predates two installer fixes in this repository: on macOS and Linux it exits without doing anything, and on Windows it fails (for example with `spawnSync pi.cmd EINVAL`). Until a release with these fixes is published, use Pi's package manager directly: `pi install npm:weasley-subagents` (add `-l` for a project-local install) and `pi remove npm:weasley-subagents`. See the Unreleased section of [CHANGELOG.md](CHANGELOG.md).
+
 ```bash
 npx weasley-subagents
 ```
