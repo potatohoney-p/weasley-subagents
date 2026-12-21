@@ -30,7 +30,7 @@ The root commit's files were compared with neighbouring upstream `main` commits 
 
 ## How the comparison was measured
 
-Script: [`docs/provenance/measure_upstream_overlap.py`](provenance/measure_upstream_overlap.py). It needs only git and the Python standard library.
+Script: [`docs/provenance/measure_upstream_overlap.py`](https://github.com/potatohoney-p/weasley-subagents/blob/main/docs/provenance/measure_upstream_overlap.py). It needs only git and the Python standard library. The npm package does not include it; run it from a clone of this repository.
 
 ```bash
 git clone https://github.com/nicobailon/pi-subagents.git ../pi-subagents
