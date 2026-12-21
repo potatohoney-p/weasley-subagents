@@ -18,6 +18,7 @@
 - Reject already-canceled foreground runs before preparing artifacts, clearing structured output, or spawning a child.
 - Preserve prototype-named chain outputs (such as `__proto__`) through foreground and background result serialization, and reject inherited properties as output references. In-memory output dictionaries now have a null prototype; use `Object.hasOwn` or `Object.keys` rather than inherited object methods. The JSON output shape is unchanged.
 - Run Pi's `pi.cmd` shim through `cmd.exe` on Windows so `npx weasley-subagents` no longer always fails with `spawnSync pi.cmd EINVAL`. The installer resolves the shim on `PATH`, quotes each argument, and reports a missing Pi separately from other launch errors.
+- Run the `npx weasley-subagents` CLI on macOS and Linux. Its entry-point check never matched an absolute POSIX path, so the installer exited 0 without doing anything: no install, no `--version` or `--help` output, and no message when Pi was missing. It now compares real paths, which also works when npm starts it through a `node_modules/.bin` symlink.
 
 ## [0.39.0] - 2026-08-02
 

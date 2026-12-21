@@ -4,7 +4,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, it, type TestContext } from "node:test";
+import { fileURLToPath } from "node:url";
 import { buildPiArguments, buildWindowsShimCommandLine, PACKAGE_VERSION, parseArguments, runCli } from "../../install.mjs";
+
+const installerPath = fileURLToPath(new URL("../../install.mjs", import.meta.url));
 
 type SpawnOptions = { shell?: boolean; stdio?: unknown };
 type SpawnCall = [command: string, args: string[], options: SpawnOptions];
@@ -35,7 +38,23 @@ function writeRecordingShim(binDir: string): void {
 	fs.writeFileSync(path.join(binDir, "pi.cmd"), `@"${process.execPath}" "%~dp0record-argv.cjs" %*\r\n`);
 }
 
+// Start install.mjs as its own process, the way npx and npm's bin links do.
+function runInstallerProcess(scriptPath: string, args: string[], env: NodeJS.ProcessEnv = process.env) {
+	return spawnSync(process.execPath, [scriptPath, ...args], { encoding: "utf8", env, timeout: 30_000 });
+}
+
+// A copy of the environment with PATH replaced. Windows variable names are
+// case-insensitive, so every spelling of PATH is dropped first.
+function envWithPath(searchPath: string, extra: Record<string, string> = {}): NodeJS.ProcessEnv {
+	const env: NodeJS.ProcessEnv = {};
+	for (const [key, value] of Object.entries(process.env)) {
+		if (key.toUpperCase() !== "PATH") env[key] = value;
+	}
+	return { ...env, PATH: searchPath, ...extra };
+}
+
 const windowsOnly = process.platform !== "win32" ? "cmd.exe shim behaviour is Windows-only" : undefined;
+const posixOnly = process.platform === "win32" ? "npm bin symlinks and shell-script executables are POSIX-only" : undefined;
 
 describe("Weasley Subagents installer", () => {
 	it("pins installation to the released package version", () => {
@@ -60,6 +79,36 @@ describe("Weasley Subagents installer", () => {
 
 	it("rejects unknown options before spawning", () => {
 		assert.throws(() => parseArguments(["--delete-anything"]), /Unknown option/);
+	});
+
+	it("runs the CLI when install.mjs is started directly", () => {
+		const result = runInstallerProcess(installerPath, ["--version"]);
+		assert.equal(result.status, 0, result.stderr);
+		assert.equal(result.stdout.trim(), PACKAGE_VERSION);
+	});
+
+	it("runs the CLI when started through an npm-style bin symlink", { skip: posixOnly }, (t) => {
+		const binDir = makeTempDir(t, path.join("node_modules", ".bin"));
+		const link = path.join(binDir, "weasley-subagents");
+		fs.symlinkSync(installerPath, link);
+		const result = runInstallerProcess(link, ["--help"]);
+		assert.equal(result.status, 0, result.stderr);
+		assert.match(result.stdout, new RegExp(`^Weasley Subagents ${PACKAGE_VERSION.replaceAll(".", "\\.")}\\n`));
+	});
+
+	it("reports a missing Pi from the command line instead of exiting silently", (t) => {
+		const result = runInstallerProcess(installerPath, [], envWithPath(makeTempDir(t)));
+		assert.equal(result.status, 1, result.stdout);
+		assert.match(result.stderr, /Pi was not found on PATH/);
+	});
+
+	it("passes the pinned arguments to the pi executable on PATH from the command line", { skip: posixOnly }, (t) => {
+		const binDir = makeTempDir(t, "bin");
+		const argvOut = path.join(binDir, "argv.txt");
+		fs.writeFileSync(path.join(binDir, "pi"), '#!/bin/sh\nprintf \'%s\\n\' "$@" > "$ARGV_OUT"\n', { mode: 0o755 });
+		const result = runInstallerProcess(installerPath, ["--project"], envWithPath(binDir, { ARGV_OUT: argvOut }));
+		assert.equal(result.status, 0, result.stderr);
+		assert.deepEqual(fs.readFileSync(argvOut, "utf8").split("\n").filter(Boolean), ["install", `npm:weasley-subagents@${PACKAGE_VERSION}`, "-l"]);
 	});
 
 	it("runs the Windows pi.cmd shim from PATH through the shell with quoted arguments", (t) => {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -108,5 +108,18 @@ artifacts are intentionally left untouched.`);
 	return result.status ?? 1;
 }
 
-const invokedPath = process.argv[1] ? fileURLToPath(new URL(`file:///${process.argv[1].replaceAll("\\", "/")}`)) : undefined;
-if (invokedPath === fileURLToPath(import.meta.url)) process.exitCode = runCli();
+// Run the CLI only when this file is the process entry point, not when it is
+// imported. npm starts the bin through a symlink on POSIX and a .cmd shim on
+// Windows, and Node loads the entry module from its real path, so compare real
+// paths. (Building a URL from "file:///" plus an absolute POSIX path gives
+// "//path", which never matched, so the CLI silently did nothing on macOS/Linux.)
+function isProcessEntryPoint(scriptPath, moduleUrl) {
+	if (!scriptPath) return false;
+	try {
+		return realpathSync(scriptPath) === realpathSync(fileURLToPath(moduleUrl));
+	} catch {
+		return false;
+	}
+}
+
+if (isProcessEntryPoint(process.argv[1], import.meta.url)) process.exitCode = runCli();
