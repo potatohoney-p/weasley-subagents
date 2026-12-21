@@ -17,6 +17,7 @@
 - Preserve verified child process termination evidence in async and nested status summaries, including retried and stopped children.
 - Reject already-canceled foreground runs before preparing artifacts, clearing structured output, or spawning a child.
 - Preserve prototype-named chain outputs (such as `__proto__`) through foreground and background result serialization, and reject inherited properties as output references. In-memory output dictionaries now have a null prototype; use `Object.hasOwn` or `Object.keys` rather than inherited object methods. The JSON output shape is unchanged.
+- Run Pi's `pi.cmd` shim through `cmd.exe` on Windows so `npx weasley-subagents` no longer always fails with `spawnSync pi.cmd EINVAL`. The installer resolves the shim on `PATH`, quotes each argument, and reports a missing Pi separately from other launch errors.
 
 ## [0.39.0] - 2026-08-02
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const metadata = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8").replace(/^\uFEFF/, ""));
@@ -25,7 +26,46 @@ export function buildPiArguments(options) {
 	return [options.remove ? "remove" : "install", source, ...(options.project ? ["-l"] : [])];
 }
 
-export function runCli({ argv = process.argv.slice(2), spawn = spawnSync, platform = process.platform } = {}) {
+// Characters cmd.exe interprets outside double quotes, plus its token delimiters.
+const CMD_METACHARACTERS = /([()\][%!^"`<>&|;,= *?])/g;
+
+function escapeForCmd(value) {
+	return value.replace(CMD_METACHARACTERS, "^$1");
+}
+
+// Quote one argument for a .cmd shim started through cmd.exe. cmd.exe parses the
+// command line once and again when the shim expands %*, so the quoted argument is
+// caret-escaped twice (the approach used by cross-spawn).
+function quoteCmdShimArgument(value) {
+	const quoted = `"${String(value).replace(/(\\*)"/g, '$1$1\\"').replace(/(\\*)$/, "$1$1")}"`;
+	return escapeForCmd(escapeForCmd(quoted));
+}
+
+// Build the single command line that cmd.exe runs for a .cmd shim and its arguments.
+export function buildWindowsShimCommandLine(shimPath, args) {
+	return [escapeForCmd(shimPath), ...args.map(quoteCmdShimArgument)].join(" ");
+}
+
+// npm installs Pi on Windows as a pi.cmd shim. Resolve it on PATH explicitly so a
+// missing Pi is reported as missing and cmd.exe does not pick up a pi.cmd from the
+// current directory.
+function findPiCmdShim(env) {
+	const searchPath = env.PATH ?? env.Path ?? "";
+	for (const entry of searchPath.split(";")) {
+		const directory = entry.trim().replace(/^"(.*)"$/, "$1");
+		if (!directory) continue;
+		const candidate = path.join(directory, "pi.cmd");
+		if (existsSync(candidate)) return candidate;
+	}
+	return undefined;
+}
+
+function reportMissingPi() {
+	console.error("Pi was not found on PATH. Install @earendil-works/pi-coding-agent first.");
+	return 1;
+}
+
+export function runCli({ argv = process.argv.slice(2), spawn = spawnSync, platform = process.platform, env = process.env } = {}) {
 	let options;
 	try {
 		options = parseArguments(argv);
@@ -49,10 +89,20 @@ artifacts are intentionally left untouched.`);
 		console.log(PACKAGE_VERSION);
 		return 0;
 	}
-	const command = platform === "win32" ? "pi.cmd" : "pi";
-	const result = spawn(command, buildPiArguments(options), { stdio: "inherit", shell: false });
+	const piArguments = buildPiArguments(options);
+	let result;
+	if (platform === "win32") {
+		// Node refuses to spawn .cmd files without a shell (EINVAL), so the shim runs
+		// through cmd.exe as one pre-quoted command line.
+		const shim = findPiCmdShim(env);
+		if (!shim) return reportMissingPi();
+		result = spawn(buildWindowsShimCommandLine(shim, piArguments), [], { stdio: "inherit", shell: true });
+	} else {
+		result = spawn("pi", piArguments, { stdio: "inherit", shell: false });
+	}
 	if (result.error) {
-		console.error(`Could not run Pi (${result.error.message}). Install @earendil-works/pi-coding-agent first.`);
+		if (result.error.code === "ENOENT") return reportMissingPi();
+		console.error(`Could not run Pi (${result.error.message}).`);
 		return 1;
 	}
 	return result.status ?? 1;
