@@ -1106,7 +1106,7 @@ describe("async execution utilities", { skip: !available ? "pi packages not avai
 			timeoutMs,
 			acceptance: {
 				level: "verified",
-				verify: [{ id: "slow", command: `${process.execPath} -e "setTimeout(()=>process.exit(0), 30000)"`, timeoutMs: 60_000 }],
+				verify: [{ id: "slow", command: `"${process.execPath}" -e "setTimeout(()=>process.exit(0), 30000)"`, timeoutMs: 60_000 }],
 			},
 		});
 
