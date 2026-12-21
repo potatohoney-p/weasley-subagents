@@ -34,8 +34,10 @@ Script: [`docs/provenance/measure_upstream_overlap.py`](provenance/measure_upstr
 
 ```bash
 git clone https://github.com/nicobailon/pi-subagents.git ../pi-subagents
-python -I docs/provenance/measure_upstream_overlap.py . 3ada626 ../pi-subagents 45e65bd3d143b582a380d0fa8f7e366dc3c58c94
+python3 -I docs/provenance/measure_upstream_overlap.py . 3ada626 ../pi-subagents 45e65bd3d143b582a380d0fa8f7e366dc3c58c94
 ```
+
+On Windows, run the second command with `python` or `py -3` instead of `python3`.
 
 - Both trees are read from git objects.
 - Text is normalized on both sides before comparison:
@@ -113,13 +115,11 @@ There are three merge commits:
 - `57a5cee` (#19) has the same tree as its second parent `2c1dbdf`.
 - `3ada626` (#20) has the same tree as its second parent `db164f7`.
 
-Changes after `3ada626` on branch `portfolio-upgrade-2026-12` are not in the table:
+Commits on `main` after `3ada626` are not in the table. List them with `git log 3ada626..`. They contain:
 
 - this attribution work;
-- a fix for `npx weasley-subagents` on Windows (`install.mjs`, `test/unit/installer.test.ts`);
+- installer fixes in `install.mjs` and `test/unit/installer.test.ts`: `npx weasley-subagents` failed on every Windows install (`pi.cmd` was spawned without a shell) and did nothing on macOS and Linux (the CLI entry-point check never matched), and a Pi installed as `pi.exe` on Windows was not found;
 - a quoting fix in `test/integration/async-execution.test.ts`.
-
-See `git log 3ada626..` for those commits.
 
 ## What remains upstream code
 

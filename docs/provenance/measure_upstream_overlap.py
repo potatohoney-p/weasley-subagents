@@ -1,7 +1,7 @@
 """Measure how much of this fork still matches upstream pi-subagents.
 
 Usage:
-    python -I measure_upstream_overlap.py <fork_repo> <fork_rev> <upstream_repo> <upstream_rev> [k]
+    python3 -I measure_upstream_overlap.py <fork_repo> <fork_rev> <upstream_repo> <upstream_rev> [k]
 
 Both trees are read from git objects (not from working-tree files). Text is
 normalized on both sides: UTF-8 BOM removed, CRLF/CR converted to LF, trailing
