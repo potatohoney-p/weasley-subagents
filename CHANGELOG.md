@@ -19,6 +19,7 @@
 - Preserve prototype-named chain outputs (such as `__proto__`) through foreground and background result serialization, and reject inherited properties as output references. In-memory output dictionaries now have a null prototype; use `Object.hasOwn` or `Object.keys` rather than inherited object methods. The JSON output shape is unchanged.
 - Run Pi's `pi.cmd` shim through `cmd.exe` on Windows so `npx weasley-subagents` no longer always fails with `spawnSync pi.cmd EINVAL`. The installer resolves the shim on `PATH`, quotes each argument, and reports a missing Pi separately from other launch errors.
 - Run the `npx weasley-subagents` CLI on macOS and Linux. Its entry-point check never matched an absolute POSIX path, so the installer exited 0 without doing anything: no install, no `--version` or `--help` output, and no message when Pi was missing. It now compares real paths, which also works when npm starts it through a `node_modules/.bin` symlink.
+- Find Pi on Windows when it is installed as `pi.exe` (for example by a bun global install) instead of npm's `pi.cmd` shim, and start it directly without `cmd.exe`. Each `PATH` directory is checked for `pi.exe` before `pi.cmd`, the default `PATHEXT` order. Previously only `pi.cmd` was found, so such installs were reported as missing.
 
 ## [0.39.0] - 2026-08-02
 

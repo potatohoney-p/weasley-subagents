@@ -53,6 +53,11 @@ function envWithPath(searchPath: string, extra: Record<string, string> = {}): No
 	return { ...env, PATH: searchPath, ...extra };
 }
 
+// The shim path as it appears, caret-escaped once, at the start of the cmd.exe command line.
+function escapeCmdPath(shimPath: string): string {
+	return shimPath.replace(/([()\][%!^"`<>&|;,= *?])/g, "^$1");
+}
+
 const windowsOnly = process.platform !== "win32" ? "cmd.exe shim behaviour is Windows-only" : undefined;
 const posixOnly = process.platform === "win32" ? "npm bin symlinks and shell-script executables are POSIX-only" : undefined;
 
@@ -122,8 +127,36 @@ describe("Weasley Subagents installer", () => {
 		// Node rejects .cmd files without a shell (EINVAL), so a shell is required here.
 		assert.equal(options.shell, true);
 		assert.deepEqual(args, []);
-		const shimPath = path.join(binDir, "pi.cmd").replace(/([()\][%!^"`<>&|;,= *?])/g, "^$1");
+		const shimPath = escapeCmdPath(path.join(binDir, "pi.cmd"));
 		assert.equal(command, `${shimPath} ^^^"install^^^" ^^^"npm:weasley-subagents@${PACKAGE_VERSION}^^^" ^^^"-l^^^"`);
+	});
+
+	it("starts a pi.exe on PATH directly on Windows when there is no pi.cmd shim", (t) => {
+		const exeDir = makeTempDir(t, "exe");
+		fs.writeFileSync(path.join(exeDir, "pi.exe"), "");
+		const calls: SpawnCall[] = [];
+		const status = runCli({ argv: ["--project"], platform: "win32", env: { Path: `${makeTempDir(t)};${exeDir}` }, spawn: recordingSpawn(calls) });
+		assert.equal(status, 0);
+		// An .exe needs no shell, so Node quotes each argument itself.
+		assert.deepEqual(calls, [[path.join(exeDir, "pi.exe"), ["install", `npm:weasley-subagents@${PACKAGE_VERSION}`, "-l"], { stdio: "inherit", shell: false }]]);
+	});
+
+	it("uses the first Pi on PATH on Windows, trying pi.exe before pi.cmd in each directory", (t) => {
+		const cmdDir = makeTempDir(t, "cmd");
+		fs.writeFileSync(path.join(cmdDir, "pi.cmd"), "@exit /b 0\r\n");
+		const bothDir = makeTempDir(t, "both");
+		fs.writeFileSync(path.join(bothDir, "pi.cmd"), "@exit /b 0\r\n");
+		fs.writeFileSync(path.join(bothDir, "pi.exe"), "");
+
+		const cmdFirst: SpawnCall[] = [];
+		runCli({ argv: [], platform: "win32", env: { PATH: `${cmdDir};${bothDir}` }, spawn: recordingSpawn(cmdFirst) });
+		assert.equal(cmdFirst[0]?.[2].shell, true);
+		assert.ok(cmdFirst[0]?.[0].startsWith(`${escapeCmdPath(path.join(cmdDir, "pi.cmd"))} `), cmdFirst[0]?.[0]);
+
+		const sameDir: SpawnCall[] = [];
+		runCli({ argv: [], platform: "win32", env: { PATH: bothDir }, spawn: recordingSpawn(sameDir) });
+		assert.equal(sameDir[0]?.[0], path.join(bothDir, "pi.exe"));
+		assert.equal(sameDir[0]?.[2].shell, false);
 	});
 
 	it("reports a missing Pi on Windows without spawning", (t) => {

@@ -46,16 +46,23 @@ export function buildWindowsShimCommandLine(shimPath, args) {
 	return [escapeForCmd(shimPath), ...args.map(quoteCmdShimArgument)].join(" ");
 }
 
-// npm installs Pi on Windows as a pi.cmd shim. Resolve it on PATH explicitly so a
-// missing Pi is reported as missing and cmd.exe does not pick up a pi.cmd from the
-// current directory.
-function findPiCmdShim(env) {
+// On Windows, npm installs Pi as a pi.cmd shim, while other package managers (for
+// example a bun global install) create a pi.exe launcher. Resolve Pi on PATH
+// explicitly so a missing Pi is reported as missing and cmd.exe does not pick up
+// a pi.cmd from the current directory. Within each PATH directory, pi.exe is tried
+// before pi.cmd, matching how cmd.exe resolves "pi" from PATH with the default
+// PATHEXT (.COM;.EXE;.BAT;.CMD).
+const WINDOWS_PI_NAMES = ["pi.exe", "pi.cmd"];
+
+function findPiOnWindowsPath(env) {
 	const searchPath = env.PATH ?? env.Path ?? "";
 	for (const entry of searchPath.split(";")) {
 		const directory = entry.trim().replace(/^"(.*)"$/, "$1");
 		if (!directory) continue;
-		const candidate = path.join(directory, "pi.cmd");
-		if (existsSync(candidate)) return candidate;
+		for (const name of WINDOWS_PI_NAMES) {
+			const candidate = path.join(directory, name);
+			if (existsSync(candidate)) return candidate;
+		}
 	}
 	return undefined;
 }
@@ -92,11 +99,13 @@ artifacts are intentionally left untouched.`);
 	const piArguments = buildPiArguments(options);
 	let result;
 	if (platform === "win32") {
-		// Node refuses to spawn .cmd files without a shell (EINVAL), so the shim runs
-		// through cmd.exe as one pre-quoted command line.
-		const shim = findPiCmdShim(env);
-		if (!shim) return reportMissingPi();
-		result = spawn(buildWindowsShimCommandLine(shim, piArguments), [], { stdio: "inherit", shell: true });
+		const pi = findPiOnWindowsPath(env);
+		if (!pi) return reportMissingPi();
+		// Node refuses to spawn .cmd files without a shell (EINVAL), so a shim runs
+		// through cmd.exe as one pre-quoted command line. pi.exe starts directly.
+		result = pi.toLowerCase().endsWith(".cmd")
+			? spawn(buildWindowsShimCommandLine(pi, piArguments), [], { stdio: "inherit", shell: true })
+			: spawn(pi, piArguments, { stdio: "inherit", shell: false });
 	} else {
 		result = spawn("pi", piArguments, { stdio: "inherit", shell: false });
 	}
