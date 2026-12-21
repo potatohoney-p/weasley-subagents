@@ -1,7 +1,19 @@
 Weasley Subagents
-Copyright 2026 Weasley Open Source
 
-This product is licensed under the Apache License, Version 2.0.
+This project is a modified fork of pi-subagents
+(https://github.com/nicobailon/pi-subagents) by Nico Bailon, imported from
+upstream commit 45e65bd3d143b582a380d0fa8f7e366dc3c58c94 (2026-08-01). The
+upstream git history was not carried into this repository. See
+docs/DIFFERENCES_FROM_UPSTREAM.md for what this fork changed.
 
-The generated brand artwork in assets/ is original to the Weasley open-source
-project and is distributed with this work under the same license.
+Upstream code (most of this repository):
+  Copyright (c) 2026 Nico Bailon
+  Licensed under the MIT License. The full upstream copyright and permission
+  notice is in LICENSES/MIT-pi-subagents.txt.
+
+Changes made in this repository since the import (commit 78f4c65 onward):
+  Copyright 2026 potatohoney-p
+  Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The generated brand artwork in assets/ was added in this fork, is not upstream
+material, and is distributed under the Apache License, Version 2.0.

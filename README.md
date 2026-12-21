@@ -4,6 +4,8 @@
   <p>Focused agent orchestration for Pi: delegate, parallelize, review, and observe work without losing control of the parent session.</p>
 </div>
 
+> **Origin.** This project is a modified fork of [pi-subagents](https://github.com/nicobailon/pi-subagents) by Nico Bailon (MIT License), imported from upstream commit [`45e65bd3`](https://github.com/nicobailon/pi-subagents/commit/45e65bd3d143b582a380d0fa8f7e366dc3c58c94) (2026-08-01). The upstream git history was not carried into this repository. Most of the code is upstream work. This fork renames the package and adds its own reliability fixes (async-run reconciliation, acceptance-verification cleanup, foreground cancellation), waits scoped to selected async runs, and a version-pinned installer. See [docs/DIFFERENCES_FROM_UPSTREAM.md](docs/DIFFERENCES_FROM_UPSTREAM.md) for the list of changes and the measured upstream share, and [NOTICE](NOTICE) for licensing.
+
 ![Weasley Subagents orchestration network](assets/weasley-subagents-hero.png)
 
 Weasley Subagents is an open-source Pi extension for coordinating specialized child agents. It supports foreground and background delegation, parallel review, sequential chains, saved workflows, bounded execution, worktree isolation, lifecycle artifacts, and a terminal fleet view.
@@ -236,6 +238,9 @@ Before opening a pull request, run the smallest relevant test first, then `npm r
 
 ## License
 
-Copyright 2026 Weasley Open Source.
+This repository contains code under two licenses:
 
-Licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution information.
+- Upstream pi-subagents code: Copyright (c) 2026 Nico Bailon, [MIT License](LICENSES/MIT-pi-subagents.txt).
+- Changes made in this fork since the import: Copyright 2026 potatohoney-p, [Apache License 2.0](LICENSE).
+
+The package license expression is `Apache-2.0 AND MIT`. See [NOTICE](NOTICE) and [docs/DIFFERENCES_FROM_UPSTREAM.md](docs/DIFFERENCES_FROM_UPSTREAM.md).

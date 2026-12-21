@@ -1,14 +1,20 @@
 {
   "name": "weasley-subagents",
   "version": "0.39.0",
-  "description": "Open-source Pi orchestration for focused subagents, parallel reviews, workflows, and background runs",
+  "description": "Fork of pi-subagents: Pi orchestration for focused subagents, parallel reviews, workflows, and background runs",
   "type": "module",
-  "license": "Apache-2.0",
+  "license": "Apache-2.0 AND MIT",
   "author": {
     "name": "Weasley Open Source",
     "email": "potatohoney.p@gmail.com",
     "url": "https://github.com/potatohoney-p"
   },
+  "contributors": [
+    {
+      "name": "Nico Bailon",
+      "url": "https://github.com/nicobailon"
+    }
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/potatohoney-p/weasley-subagents.git"
@@ -48,7 +54,9 @@
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
-    "NOTICE"
+    "LICENSES/",
+    "NOTICE",
+    "docs/DIFFERENCES_FROM_UPSTREAM.md"
   ],
   "scripts": {
     "test": "npm run test:unit",

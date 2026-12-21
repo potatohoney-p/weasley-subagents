@@ -1,6 +1,11 @@
 # Changelog
 
+> **Provenance.** This project is a modified fork of [pi-subagents](https://github.com/nicobailon/pi-subagents) by Nico Bailon (MIT), imported from upstream commit `45e65bd3` (2026-08-01). Entries 0.1.0 through 0.38.0, and the upstream block marked inside 0.39.0, are upstream history that was copied with the import; package, path, and environment-variable names in them were renamed to the fork's names. In those entries, `#NNN` references and "Thanks to @user" credits refer to pull requests and issues in [nicobailon/pi-subagents](https://github.com/nicobailon/pi-subagents), not in this repository. This fork's 0.39.0 is a different release from upstream's 0.39.0. See [docs/DIFFERENCES_FROM_UPSTREAM.md](docs/DIFFERENCES_FROM_UPSTREAM.md).
+
 ## [Unreleased]
+
+### Changed
+- Restored the upstream MIT copyright and permission notice (`LICENSES/MIT-pi-subagents.txt`) and credited pi-subagents in NOTICE, README, and package metadata. The 0.39.0 package omitted this notice. The package license expression is now `Apache-2.0 AND MIT`, and the package `files` list now includes the MIT notice and `docs/DIFFERENCES_FROM_UPSTREAM.md`.
 
 ### Fixed
 - Preserve stopped, paused, timed-out, and checkpoint-rejected outcomes when rebuilding stale async status from persisted results.
@@ -15,6 +20,8 @@
 
 ## [0.39.0] - 2026-08-02
 
+This fork's 0.39.0 (npm `weasley-subagents@0.39.0`) is not upstream pi-subagents 0.39.0. The first block below lists this fork's changes.
+
 ### Added
 - Relaunched the project as Weasley Subagents with original Weasley artwork, open-source governance, and an Apache-2.0 distribution.
 - Added a version-pinned package installer/remover, explicit opt-in session viewer templates, and tests for both surfaces.
@@ -26,6 +33,8 @@
 ### Fixed
 - Kept the user home directory from being mistaken for a project root on Windows.
 - Quoted Node executable paths in acceptance checks so installations under paths containing spaces work correctly.
+
+The block below is upstream work: these entries were unreleased in nicobailon/pi-subagents at the import commit `45e65bd3` and shipped in this fork's 0.39.0. `#NNN` references point to nicobailon/pi-subagents.
 
 ### Added
 - Added watchdog current-scope context, optional every-N-tools scope-monitor cadence, and visible main-session blocker auto-follow, inspired by Scopey (github.com/ArchAstro/scopey) by Calvin Grunewald (@CalvinGrunewald).
@@ -1386,8 +1395,8 @@
 ## [0.2.0] - 2026-01-24
 
 ### Changed
-- **Rebranded to `weasley-subagents`** (was `weasley-subagents`)
-- Now installable via `npx weasley-subagents`
+- **Rebranded to `pi-subagents`** (was `pi-async-subagents`)
+- Now installable via `npx pi-subagents`
 
 ### Added
 - Chain TUI now supports editing output paths, reads lists, and toggling progress per step
